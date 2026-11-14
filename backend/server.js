@@ -18,8 +18,11 @@ if (!isVercel) {
     console.log(`SwachhLens API listening on http://localhost:${port}`)
   })
 } else {
-  // On Vercel: seed once on cold start, skip the long-running cron agent
-  await seedDatabaseIfNeeded()
+  // On Vercel, a database startup failure must not prevent the handler from
+  // responding to health checks and CORS preflight requests.
+  seedDatabaseIfNeeded().catch((error) => {
+    console.error('[Seed] Vercel startup seeding failed:', error)
+  })
 }
 
 export default app
